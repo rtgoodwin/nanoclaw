@@ -97,6 +97,26 @@ function buildVolumeMounts(
     }
   }
 
+  // Read-only access to macOS Mail.app database (~/Library/Mail)
+  const mailDir = path.join(homeDir, 'Library', 'Mail');
+  if (fs.existsSync(mailDir)) {
+    mounts.push({
+      hostPath: mailDir,
+      containerPath: '/workspace/mail',
+      readonly: true,
+    });
+  }
+
+  // Read-only access to macOS iMessage database (~/Library/Messages)
+  const messagesDir = path.join(homeDir, 'Library', 'Messages');
+  if (fs.existsSync(messagesDir)) {
+    mounts.push({
+      hostPath: messagesDir,
+      containerPath: '/workspace/imessage',
+      readonly: true,
+    });
+  }
+
   // Per-group Claude sessions directory (isolated from other groups)
   // Each group gets their own .claude/ to prevent cross-group session access
   const groupSessionsDir = path.join(
